@@ -25,6 +25,7 @@ const useStyles = makeStyles((theme) => ({
   extraOneCol: {
     display: 'grid',
     gridTemplateColumns: '1fr',
+    gridGap: theme.spacing(1),
   },
   extraTwoCol: {
     display: 'grid',
@@ -35,7 +36,23 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   stacktrace: {
-    backgroundColor: theme.palette.error.main,
+    backgroundColor: 'rgba(150,51,38)', // theme.palette.error.main,
+    overflowWrap: 'anywhere',
+    whiteSpace: 'break-spaces',
+    width: 'auto',
+    maxWidth: 'unset',
+    height: 'auto',
+    maxHeight: '400px',
+    overflowY: 'auto',
+  },
+  jobData: {
+    overflowWrap: 'anywhere',
+    whiteSpace: 'break-spaces',
+    width: 'auto',
+    maxWidth: 'unset',
+    height: 'auto',
+    maxHeight: '400px',
+    overflowY: 'auto',
   },
 }));
 const Job = ({
@@ -85,17 +102,11 @@ const Job = ({
       {showExtra && (
         <TableRow>
           <TableCell className={cls.extraCell} colSpan={12}>
-            <div
-              className={
-                [hasData, hasStacktrace, hasReturnValue].filter(Boolean)
-                  .length > 1
-                  ? cls.extraTwoCol
-                  : cls.extraOneCol
-              }
-            >
+            <div className={cls.extraOneCol}>
               {hasData && (
                 <AccordionJsonView
                   defaultExpanded={prefs.expandJobData}
+                  textClassName={cls.jobData}
                   header="Job Data"
                 >
                   {job.data}

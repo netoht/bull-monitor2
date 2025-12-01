@@ -9,7 +9,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/s-r-x/bull-monitor.git",
+    "url": "https://github.com/netoht/bull-monitor2.git",
     "directory": "packages/ui"
   },
   "scripts": {
@@ -25,6 +25,7 @@
     "@mui/lab": "^5.0.0-alpha.58",
     "@mui/material": "^5.2.2",
     "@mui/styles": "^5.2.2",
+    "@mui/x-date-pickers": "^5.0.0",
     "@types/codemirror": "0.0.108",
     "@types/lodash": "^4.14.168",
     "clsx": "^1.1.1",

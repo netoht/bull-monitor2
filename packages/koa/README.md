@@ -1,6 +1,6 @@
 # @bull-monitor/koa
 
-[Koa](https://github.com/koajs/koa) adapter for [bull-monitor](https://github.com/s-r-x/bull-monitor)
+[Koa](https://github.com/koajs/koa) adapter for [bull-monitor](https://github.com/netoht/bull-monitor2)
 
 ## Usage
 

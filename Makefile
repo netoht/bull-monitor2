@@ -3,6 +3,8 @@ root_npm_prefix = npm --prefix ./packages/root
 cli_npm_prefix = npm --prefix ./packages/cli
 fixtures_dir = fixtures
 
+fixture.bull-server.deps:
+	cd $(fixtures_dir)/bull-server && npm ci
 fixture.bull-server:
 	cd $(fixtures_dir)/bull-server && docker-compose up
 deps:

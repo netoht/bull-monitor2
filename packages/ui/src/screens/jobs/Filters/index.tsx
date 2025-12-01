@@ -3,13 +3,8 @@ import Paper from '@mui/material/Paper';
 import Chip from '@mui/material/Chip';
 import makeStyles from '@mui/styles/makeStyles';
 import { useQueueCounts } from './hooks';
-import TextField from '@mui/material/TextField';
-import MenuItem from '@mui/material/MenuItem';
-import { OrderEnum } from '@/typings/gql';
-import { useAtom } from 'jotai';
-import { jobIdAtom, jobsOrderAtom } from '@/atoms/workspaces';
 import DataSearch from './DataSearch';
-import DataSearchTip from './DataSearch/Tip';
+import DataSearchTip from './DataSearch/DataSearchTip';
 
 const useStyles = makeStyles((theme) => ({
   root: {
@@ -34,22 +29,6 @@ const useStyles = makeStyles((theme) => ({
     display: 'flex',
     alignItems: 'center',
   },
-  textFields: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    marginBottom: theme.spacing(1),
-    '& > *': {
-      marginRight: theme.spacing(1),
-      marginTop: theme.spacing(1),
-    },
-  },
-  sortField: {
-    minWidth: '90px',
-  },
-  dataSearchField: {
-    flex: 1,
-    minWidth: '300px',
-  },
   dataSearchTip: {
     marginBottom: theme.spacing(1),
   },
@@ -58,8 +37,7 @@ const useStyles = makeStyles((theme) => ({
 export default function JobsFilters() {
   const cls = useStyles();
   const counts = useQueueCounts();
-  const [jobId, changeJobId] = useAtom(jobIdAtom);
-  const [order, changeOrder] = useAtom(jobsOrderAtom);
+
   return (
     <Paper className={cls.root}>
       <div className={cls.statuses}>
@@ -77,32 +55,7 @@ export default function JobsFilters() {
         ))}
       </div>
       <DataSearchTip className={cls.dataSearchTip} />
-      <div className={cls.textFields}>
-        <TextField
-          value={jobId}
-          onChange={(e) => changeJobId(e.target.value)}
-          label="Job ID"
-          variant="outlined"
-          id="jobs-filters_id"
-          size="small"
-        />
-        <TextField
-          variant="outlined"
-          size="small"
-          className={cls.sortField}
-          value={order}
-          onChange={(e) => {
-            changeOrder(e.target.value as OrderEnum);
-          }}
-          select
-          label="Order"
-          id="jobs-filters_order"
-        >
-          <MenuItem value={OrderEnum.Desc}>DESC</MenuItem>
-          <MenuItem value={OrderEnum.Asc}>ASC</MenuItem>
-        </TextField>
-        <DataSearch className={cls.dataSearchField} />
-      </div>
+      <DataSearch />
     </Paper>
   );
 }

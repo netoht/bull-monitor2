@@ -3,7 +3,7 @@
   "version": "5.4.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/s-r-x/bull-monitor.git",
+    "url": "https://github.com/netoht/bull-monitor2.git",
     "directory": "packages/root"
   },
   "description": "bull-monitor core",
@@ -29,6 +29,7 @@
     "jsonata": "^1.8.5",
     "lodash": "^4.17.21",
     "redis-info": "^3.0.8",
+    "safe-json-stringify": "^1.2.0",
     "toad-scheduler": "^1.4.0"
   },
   "devDependencies": {
