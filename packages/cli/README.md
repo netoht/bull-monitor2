@@ -1,6 +1,6 @@
 # @bull-monitor/cli
 
-Command line interface for [bull-monitor](https://github.com/s-r-x/bull-monitor)
+Command line interface for [bull-monitor](https://github.com/netoht/bull-monitor2)
 
 ## Installation
 

@@ -1,6 +1,6 @@
 # @bull-monitor/hapi
 
-[Hapi](https://github.com/hapijs/hapi) adapter for [bull-monitor](https://github.com/s-r-x/bull-monitor)
+[Hapi](https://github.com/hapijs/hapi) adapter for [bull-monitor](https://github.com/netoht/bull-monitor2)
 
 ## Usage
 

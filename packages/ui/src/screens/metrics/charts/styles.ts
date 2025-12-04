@@ -1,24 +1,11 @@
-import makeStyles from '@mui/styles/makeStyles';
-import { green, red, blue } from '@mui/material/colors';
-
-export const useChartStyles = makeStyles((theme) => ({
-  root: {
-    padding: theme.spacing(1),
-    paddingLeft: 0,
-    overflow: 'hidden',
-    flex: 1,
-    [theme.breakpoints.down('md')]: {
-      display: 'block',
-      height: 400,
-    },
-  },
-  tooltipLabel: {
-    color: 'black',
-  },
-}));
+// Styles using Tailwind classes and HSL colors
+export const useChartStyles = () => ({
+  root: 'p-4 overflow-hidden flex flex-col h-full',
+  tooltipLabel: 'text-black',
+});
 
 export const processingTimePalette = {
-  min: green[400],
-  max: red[400],
-  avg: blue[400],
+  min: 'hsl(142, 76%, 36%)', // green-400
+  max: 'hsl(0, 72%, 51%)', // red-400
+  avg: 'hsl(221, 83%, 53%)', // blue-400
 };

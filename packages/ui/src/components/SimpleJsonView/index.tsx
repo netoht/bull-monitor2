@@ -1,25 +1,22 @@
 import React from 'react';
-import makeStyles from '@mui/styles/makeStyles';
-import clsx from 'clsx';
-
-const useStyles = makeStyles((theme) => ({
-  root: {
-    backgroundColor: '#282C34',
-    padding: theme.spacing(1),
-    color: '#fff',
-    maxHeight: '200px',
-    overflowY: 'auto',
-    margin: 0,
-  },
-}));
+import { cn } from '@/lib/utils';
 
 type TProps = {
   className?: string;
+  children?: React.ReactNode;
 };
+
 const SimpleJsonView: React.FC<TProps> = (props) => {
-  const cls = useStyles();
   return (
-    <pre className={clsx([cls.root, props.className])}>{props.children}</pre>
+    <pre
+      className={cn(
+        'bg-[#282C34] p-2 text-white max-h-[200px] overflow-y-auto m-0 rounded',
+        props.className
+      )}
+    >
+      {props.children}
+    </pre>
   );
 };
+
 export default SimpleJsonView;

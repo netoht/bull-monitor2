@@ -1,7 +1,7 @@
 import React, { memo, useMemo } from 'react';
-import Paper from '@mui/material/Paper';
+import { Card } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import * as Chart from 'recharts';
-import Alert from '@mui/material/Alert';
 import isempty from 'lodash/isEmpty';
 import type { TChartProps } from '../typings';
 import { useChartStyles, processingTimePalette as palette } from './styles';
@@ -16,11 +16,17 @@ const ProcessingTimeChart = ({ metrics: rawMetrics }: TChartProps) => {
   const metrics = useMemo(() => {
     return rawMetrics.filter((metric) => !!metric.processingTime);
   }, [rawMetrics]);
+
   if (isempty(metrics)) {
-    return <Alert severity="warning">No "processing time" metrics</Alert>;
+    return (
+      <Alert>
+        <AlertDescription>No "processing time" metrics</AlertDescription>
+      </Alert>
+    );
   }
+
   return (
-    <Paper className={cls.root}>
+    <Card className={cls.root}>
       <Chart.ResponsiveContainer width="100%" height="100%">
         <Chart.LineChart
           data={metrics}
@@ -79,7 +85,7 @@ const ProcessingTimeChart = ({ metrics: rawMetrics }: TChartProps) => {
           />
         </Chart.LineChart>
       </Chart.ResponsiveContainer>
-    </Paper>
+    </Card>
   );
 };
 

@@ -1,53 +1,58 @@
 import React from 'react';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from '@/components/ui/tooltip';
 import {
   AVAILABLE_SORT_FIELDS,
   useQueuesSortStore,
 } from '@/stores/queues-sort';
-import IconButton from '@mui/material/IconButton';
-import SortIcon from '@mui/icons-material/Sort';
-import Tooltip from '@mui/material/Tooltip';
+import { ArrowUpDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 type TProps = {
   className?: string;
 };
+
 export default function DrawerQueuesFilter(props: TProps) {
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const { field: activeField, changeField } = useQueuesSortStore();
-  const close = () => setAnchorEl(null);
+
   return (
-    <>
-      <Tooltip title="Sort">
-        <IconButton
-          aria-controls="queues-sort-menu"
-          aria-haspopup="true"
-          className={props.className}
-          onClick={(e) => setAnchorEl(e.currentTarget)}
-          size="large"
-        >
-          <SortIcon />
-        </IconButton>
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={props.className}
+              aria-label="Sort queues"
+            >
+              <ArrowUpDown className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent>Sort</TooltipContent>
       </Tooltip>
-      <Menu
-        anchorEl={anchorEl}
-        onClose={close}
-        open={Boolean(anchorEl)}
-        id="queues-sort-menu"
-      >
+      <DropdownMenuContent>
         {AVAILABLE_SORT_FIELDS.map((field) => (
-          <MenuItem
-            selected={field === activeField}
+          <DropdownMenuItem
             key={field}
-            onClick={() => {
-              changeField(field);
-              close();
-            }}
+            onClick={() => changeField(field)}
+            className={cn(activeField === field && 'bg-accent')}
           >
             {field ? field + ' ⬇️' : 'none'}
-          </MenuItem>
+          </DropdownMenuItem>
         ))}
-      </Menu>
-    </>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

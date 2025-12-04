@@ -1,32 +1,14 @@
 import React from 'react';
 import type { TJobProps } from '../typings';
-import Stepper from '@mui/material/Stepper';
-import Step from '@mui/material/Step';
-import StepLabel from '@mui/material/StepLabel';
-import Typography from '@mui/material/Typography';
 import { useFormatDateTime } from '@/hooks/use-format-date-time';
 import { JobStatus } from '@/typings/gql';
 import { useActiveStep } from './hooks';
-import makeStyles from '@mui/styles/makeStyles';
-import Box from '@mui/material/Box';
 import SimpleJsonView from '@/components/SimpleJsonView';
+import { cn } from '@/lib/utils';
 
-const useStyles = makeStyles((theme) => ({
-  root: {
-    overflowX: 'auto',
-  },
-  stepper: {
-    padding: 0,
-    whiteSpace: 'nowrap',
-  },
-  text: {
-    marginTop: theme.spacing(2),
-    maxWidth: '800px',
-  },
-}));
 type TProps = Pick<TJobProps, 'job'>;
+
 export default function JobInfo({ job }: TProps) {
-  const cls = useStyles();
   const queueDate = useFormatDateTime(job.timestamp);
   const processDate = useFormatDateTime(job.processedOn);
   const delay = job.delay;
@@ -36,52 +18,69 @@ export default function JobInfo({ job }: TProps) {
   const activeStep = useActiveStep({ job, delayTimestamp });
   const isFailed = job.status === JobStatus.Failed;
   const returnData = isFailed ? job.failedReason : job.returnValue;
+
+  const steps = [
+    { label: 'Queued', date: queueDate },
+    ...(delayDate ? [{ label: 'Delayed', date: delayDate }] : []),
+    { label: 'Processed', date: processDate },
+    {
+      label: isFailed ? 'Failed' : 'Finished',
+      date: finishDate,
+      error: isFailed,
+    },
+  ];
+
   return (
-    <Box className={cls.root} p={1}>
-      <Stepper
-        orientation="horizontal"
-        className={cls.stepper}
-        activeStep={activeStep}
-      >
-        <Step>
-          <StepLabel>
-            <Typography variant="button">Queued</Typography>
-            <Typography variant="body2">{queueDate}</Typography>
-          </StepLabel>
-        </Step>
-        {delayDate && (
-          <Step>
-            <StepLabel>
-              <Typography variant="button">Delayed</Typography>
-              <Typography variant="body2">{delayDate}</Typography>
-            </StepLabel>
-          </Step>
-        )}
-        <Step>
-          <StepLabel>
-            <Typography variant="button">Processed</Typography>
-            {processDate && (
-              <Typography variant="body2">{processDate}</Typography>
+    <div className="p-2 overflow-x-auto">
+      <div className="flex items-center gap-2 whitespace-nowrap pb-4">
+        {steps.map((step, index) => (
+          <React.Fragment key={index}>
+            <div className="flex flex-col items-center">
+              <div
+                className={cn(
+                  'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium',
+                  index < activeStep
+                    ? 'bg-primary text-primary-foreground'
+                    : index === activeStep
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground',
+                  step.error && 'bg-destructive text-destructive-foreground'
+                )}
+              >
+                {index + 1}
+              </div>
+              <div className="mt-2 text-center">
+                <div className="text-xs font-medium uppercase">
+                  {step.label}
+                </div>
+                {step.date && (
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {step.date}
+                  </div>
+                )}
+              </div>
+            </div>
+            {index < steps.length - 1 && (
+              <div
+                className={cn(
+                  'h-0.5 w-12 -mb-6',
+                  index < activeStep ? 'bg-primary' : 'bg-muted'
+                )}
+              />
             )}
-          </StepLabel>
-        </Step>
-        <Step>
-          <StepLabel error={isFailed}>
-            <Typography variant="button">
-              {isFailed ? 'Failed' : 'Finished'}
-            </Typography>
-            {finishDate && (
-              <Typography variant="body2">{finishDate}</Typography>
-            )}
-          </StepLabel>
-        </Step>
-      </Stepper>
+          </React.Fragment>
+        ))}
+      </div>
       {returnData && (
-        <SimpleJsonView className={cls.text}>{returnData}</SimpleJsonView>
+        <SimpleJsonView className="mt-4 max-w-[800px]">
+          {returnData}
+        </SimpleJsonView>
       )}
       {job.opts && (
-        <SimpleJsonView className={cls.text}>{job.opts}</SimpleJsonView>
+        <SimpleJsonView className="mt-4 max-w-[800px]">
+          {job.opts}
+        </SimpleJsonView>
       )}
-    </Box>
+    </div>
   );
 }

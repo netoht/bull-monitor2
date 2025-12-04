@@ -1,8 +1,7 @@
 import React from 'react';
 import Shell from '@/shell';
 import { QueryClient, QueryClientProvider } from 'react-query';
-import { ConfirmProvider } from 'material-ui-confirm';
-import { SnackbarProvider } from 'notistack';
+import { Toaster } from 'sonner';
 import { useRunStoreSideEffects } from './stores/side-effects';
 import { useDynamicPageTitle } from './hooks/use-dynamic-page-title';
 import WorkspaceShareGate from '@/gates/workspace-share';
@@ -20,17 +19,14 @@ export default function App() {
     <WorkspaceShareGate>
       <NetworkProvider>
         <ThemeProvider>
-          <ConfirmProvider>
-            <SnackbarProvider maxSnack={3}>
-              <QueryClientProvider client={queryClient}>
-                <QueuesQueryProvider>
-                  <Shell>
-                    <ScreensSwitch />
-                  </Shell>
-                </QueuesQueryProvider>
-              </QueryClientProvider>
-            </SnackbarProvider>
-          </ConfirmProvider>
+          <QueryClientProvider client={queryClient}>
+            <QueuesQueryProvider>
+              <Shell>
+                <ScreensSwitch />
+              </Shell>
+            </QueuesQueryProvider>
+          </QueryClientProvider>
+          <Toaster richColors closeButton position="top-right" />
         </ThemeProvider>
       </NetworkProvider>
     </WorkspaceShareGate>

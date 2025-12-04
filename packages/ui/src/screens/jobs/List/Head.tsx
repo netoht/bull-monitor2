@@ -1,17 +1,19 @@
 import React from 'react';
-import TableCell from '@mui/material/TableCell';
-import MuiTableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Checkbox from '@mui/material/Checkbox';
+import {
+  TableHead as TableHeadCell,
+  TableHeader as TableHeaderComponent,
+  TableRow,
+} from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useSelectedJobsStore } from '@/stores/selected-jobs';
 import shallow from 'zustand/shallow';
 import type { GetJobsQuery } from '@/typings/gql';
 import isempty from 'lodash/isEmpty';
 
-const actionsWidth = '172';
 type TProps = {
   jobs?: GetJobsQuery['jobs'];
 };
+
 export default function TableHead({ jobs }: TProps) {
   const [selected, clearSelected, setSelected] = useSelectedJobsStore(
     (state) => [state.selected, state.clear, state.setJobs],
@@ -21,7 +23,8 @@ export default function TableHead({ jobs }: TProps) {
   const jobsLength = jobs?.length ?? 0;
   const isIndeterminate = selected.size > 0 && selected.size !== jobsLength;
   const isChecked = hasJobs && selected.size === jobsLength;
-  const onChange = (_e: any, checked: boolean) => {
+
+  const onCheckedChange = (checked: boolean) => {
     if (checked) {
       if (jobs && hasJobs) {
         setSelected(jobs?.map((job) => job.id));
@@ -30,33 +33,27 @@ export default function TableHead({ jobs }: TProps) {
       clearSelected();
     }
   };
+
   return (
-    <MuiTableHead>
+    <TableHeaderComponent>
       <TableRow>
-        <TableCell padding="checkbox">
+        <TableHeadCell className="w-12">
           <Checkbox
-            indeterminate={isIndeterminate}
             checked={isChecked}
-            onChange={onChange}
+            onCheckedChange={onCheckedChange}
+            aria-label="Select all"
           />
-        </TableCell>
-        <TableCell
-          style={{
-            minWidth: `${actionsWidth}px`,
-          }}
-          width={actionsWidth}
-        >
-          Actions
-        </TableCell>
-        <TableCell>ID</TableCell>
-        <TableCell>Status</TableCell>
-        <TableCell>Name</TableCell>
-        <TableCell>Timestamp</TableCell>
-        <TableCell>Delay</TableCell>
-        <TableCell width="100">Time</TableCell>
-        <TableCell width="100">Attempts</TableCell>
-        <TableCell width="100">Progress</TableCell>
+        </TableHeadCell>
+        <TableHeadCell className="w-[140px]">Actions</TableHeadCell>
+        <TableHeadCell className="w-24">ID</TableHeadCell>
+        <TableHeadCell className="w-28">Status</TableHeadCell>
+        <TableHeadCell>Name</TableHeadCell>
+        <TableHeadCell className="w-40">Timestamp</TableHeadCell>
+        <TableHeadCell className="w-32">Delay</TableHeadCell>
+        <TableHeadCell className="w-24">Time</TableHeadCell>
+        <TableHeadCell className="w-20">Attempts</TableHeadCell>
+        <TableHeadCell className="w-24">Progress</TableHeadCell>
       </TableRow>
-    </MuiTableHead>
+    </TableHeaderComponent>
   );
 }

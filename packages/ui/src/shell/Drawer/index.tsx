@@ -1,10 +1,8 @@
 import React from 'react';
-import BaseDrawer from '@mui/material/Drawer';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import IconButton from '@mui/material/IconButton';
-import { useTheme } from '@mui/material/styles';
-import makeStyles from '@mui/styles/makeStyles';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useDrawerState } from '@/stores/drawer';
 import shallow from 'zustand/shallow';
 import NetworkRequest from '@/components/NetworkRequest';
@@ -16,52 +14,11 @@ import {
 import QueuesList from './Queues';
 import QueuesFilter from './Filter';
 import QueuesSorter from './Sorter';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { useQueuesQuery } from '@/hooks/use-queues-query';
 import isempty from 'lodash/isEmpty';
-import Alert from '@mui/material/Alert';
-import { LayoutConfig } from '@/config/layouts';
-
-const useStyles = makeStyles((theme) => ({
-  drawer: {
-    width: 'auto',
-    position: 'relative',
-    [theme.breakpoints.up('md')]: {
-      width: 'var(--drawer-width)',
-      flexShrink: 0,
-    },
-  },
-  toolbar: {
-    ...theme.mixins.toolbar,
-    display: 'flex',
-    alignItems: 'center',
-  },
-  utils: {
-    display: 'flex',
-    marginTop: theme.spacing(1),
-    marginLeft: theme.spacing(0.5),
-    marginRight: theme.spacing(0.5),
-    alignItems: 'center',
-  },
-  filter: {
-    flex: 1,
-  },
-  dragger: {
-    width: 4,
-    cursor: 'ew-resize',
-    position: 'absolute',
-    top: 0,
-    right: -4,
-    bottom: 0,
-    zIndex: 1201,
-  },
-}));
 
 export default function Drawer() {
   const { data, status, refetch, error } = useQueuesQuery();
-  const cls = useStyles();
-  const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const [isOpen, closeDrawer] = useDrawerState(
     (state) => [state.isOpen, state.close],
     shallow
@@ -71,46 +28,52 @@ export default function Drawer() {
   const filteredQueues = useFilteredQueues(queues);
   const sortedQueues = useSortedQueues(filteredQueues);
 
+  const drawerContent = (
+    <>
+      <div className="flex h-14 items-center">
+        <Button variant="ghost" size="icon" onClick={closeDrawer}>
+          <ChevronLeft className="h-5 w-5" />
+        </Button>
+      </div>
+      <NetworkRequest error={error} status={status} refetch={refetch}>
+        {isempty(queues) ? (
+          <Alert variant="destructive">
+            <AlertDescription>No queues</AlertDescription>
+          </Alert>
+        ) : (
+          <>
+            <div className="flex mt-2 mx-1 items-center gap-2">
+              <QueuesFilter className="flex-1" />
+              <QueuesSorter />
+            </div>
+            {sortedQueues && <QueuesList queues={sortedQueues} />}
+          </>
+        )}
+      </NetworkRequest>
+    </>
+  );
+
   return (
-    <nav className={cls.drawer}>
-      <div onMouseDown={onDraggerMouseDown} className={cls.dragger} />
-      <BaseDrawer
-        open={isDesktop || isOpen}
-        container={isDesktop ? undefined : document.querySelector('main')}
-        variant={isDesktop ? 'permanent' : 'temporary'}
-        onClose={closeDrawer}
-        anchor={theme.direction === 'rtl' ? 'right' : 'left'}
-        PaperProps={{
-          style: {
-            width: isDesktop
-              ? 'var(--drawer-width)'
-              : LayoutConfig.drawerWidth + 'px',
-          },
-        }}
-      >
-        <div className={cls.toolbar}>
-          <IconButton onClick={closeDrawer} size="large">
-            {theme.direction === 'ltr' ? (
-              <ChevronLeftIcon />
-            ) : (
-              <ChevronRightIcon />
-            )}
-          </IconButton>
-        </div>
-        <NetworkRequest error={error} status={status} refetch={refetch}>
-          {isempty(queues) ? (
-            <Alert severity="error">No queues</Alert>
-          ) : (
-            <>
-              <div className={cls.utils}>
-                <QueuesFilter className={cls.filter} />
-                <QueuesSorter />
-              </div>
-              {sortedQueues && <QueuesList queues={sortedQueues} />}
-            </>
-          )}
-        </NetworkRequest>
-      </BaseDrawer>
+    <nav className="w-auto relative md:w-[var(--drawer-width)] md:flex-shrink-0">
+      <div
+        onMouseDown={onDraggerMouseDown}
+        className="w-1 cursor-ew-resize absolute top-0 -right-1 bottom-0 z-[1201] hidden md:block"
+      />
+
+      {/* Mobile drawer */}
+      <Sheet open={isOpen} onOpenChange={(open) => !open && closeDrawer()}>
+        <SheetContent
+          side="left"
+          className="w-[var(--drawer-width,280px)] p-0 md:hidden"
+        >
+          {drawerContent}
+        </SheetContent>
+      </Sheet>
+
+      {/* Desktop drawer */}
+      <div className="hidden md:block fixed left-0 top-0 bottom-0 w-[var(--drawer-width)] border-r bg-background z-40 overflow-y-auto">
+        {drawerContent}
+      </div>
     </nav>
   );
 }

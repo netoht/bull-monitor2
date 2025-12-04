@@ -1,31 +1,35 @@
 import * as React from 'react';
-import Accordion from '@mui/material/Accordion';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import Typography from '@mui/material/Typography';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import SimpleJsonView from '../SimpleJsonView';
 
 type TProps = {
   header: string;
   textClassName?: string;
   defaultExpanded?: boolean;
+  children?: React.ReactNode;
 };
+
 const AccordionJsonView: React.FC<TProps> = (props) => {
   const { children, header, textClassName, defaultExpanded = true } = props;
   return (
-    <div>
-      <Accordion defaultExpanded={defaultExpanded}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{header}</Typography>
-        </AccordionSummary>
-        <AccordionDetails>
+    <Accordion
+      type="single"
+      collapsible
+      defaultValue={defaultExpanded ? 'item-1' : undefined}
+    >
+      <AccordionItem value="item-1">
+        <AccordionTrigger>{header}</AccordionTrigger>
+        <AccordionContent>
           <SimpleJsonView className={textClassName}>{children}</SimpleJsonView>
-        </AccordionDetails>
-      </Accordion>
-    </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 };
 
 export default AccordionJsonView;
-

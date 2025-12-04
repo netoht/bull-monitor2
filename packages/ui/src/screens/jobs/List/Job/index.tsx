@@ -1,43 +1,17 @@
 import React from 'react';
 import { useFormatDateTime } from '@/hooks/use-format-date-time';
-import TableRow from '@mui/material/TableRow';
-import TableCell from '@mui/material/TableCell';
+import { TableRow, TableCell } from '@/components/ui/table';
 import Actions from './Actions';
 import type { TJobProps } from './typings';
-import Checkbox from '@mui/material/Checkbox';
+import { Checkbox } from '@/components/ui/checkbox';
 import JobStatusChip from '@/components/JobStatusChip';
 import isempty from 'lodash/isEmpty';
-import makeStyles from '@mui/styles/makeStyles';
 import { useRemoveJobSelectionOnUnmount } from './hooks';
 import ms from 'ms';
 import AccordionJsonView from '@/components/AccordionJsonView';
 import { usePreferencesStore } from '@/stores/preferences';
+import { cn } from '@/lib/utils';
 
-const useStyles = makeStyles((theme) => ({
-  rowWithExtra: {
-    '& td': {
-      borderBottom: 'none',
-    },
-  },
-  extraCell: {
-    paddingTop: 0,
-  },
-  extraOneCol: {
-    display: 'grid',
-    gridTemplateColumns: '1fr',
-  },
-  extraTwoCol: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gridGap: theme.spacing(1),
-    [theme.breakpoints.down('xl')]: {
-      gridTemplateColumns: '1fr',
-    },
-  },
-  stacktrace: {
-    backgroundColor: theme.palette.error.main,
-  },
-}));
 const Job = ({
   job,
   queue,
@@ -48,7 +22,6 @@ const Job = ({
 }: TJobProps) => {
   const prefs = usePreferencesStore();
   const date = useFormatDateTime(job.timestamp);
-  const cls = useStyles();
   useRemoveJobSelectionOnUnmount(job.id, isSelected, removeSelected);
   const delayDate = useFormatDateTime(
     job.delay && job.timestamp ? job.timestamp + job.delay : null
@@ -57,13 +30,15 @@ const Job = ({
   const hasStacktrace = !isempty(job.stacktrace);
   const hasReturnValue = !isempty(job.returnValue);
   const showExtra = hasData || hasStacktrace || hasReturnValue;
+
   return (
     <>
-      <TableRow className={showExtra ? cls.rowWithExtra : undefined}>
-        <TableCell padding="checkbox">
+      <TableRow className={showExtra ? '[&_td]:border-b-0' : undefined}>
+        <TableCell className="w-12">
           <Checkbox
             onChange={() => toggleSelected(job.id)}
             checked={isSelected}
+            onCheckedChange={() => toggleSelected(job.id)}
           />
         </TableCell>
         <TableCell>
@@ -84,18 +59,12 @@ const Job = ({
       </TableRow>
       {showExtra && (
         <TableRow>
-          <TableCell className={cls.extraCell} colSpan={12}>
-            <div
-              className={
-                [hasData, hasStacktrace, hasReturnValue].filter(Boolean)
-                  .length > 1
-                  ? cls.extraTwoCol
-                  : cls.extraOneCol
-              }
-            >
+          <TableCell className="pt-0" colSpan={12}>
+            <div className="grid grid-cols-1 gap-2">
               {hasData && (
                 <AccordionJsonView
                   defaultExpanded={prefs.expandJobData}
+                  textClassName="break-words whitespace-pre-wrap max-h-96 overflow-y-auto"
                   header="Job Data"
                 >
                   {job.data}
@@ -112,7 +81,7 @@ const Job = ({
               {hasStacktrace && (
                 <AccordionJsonView
                   defaultExpanded={prefs.expandJobStackTrace}
-                  textClassName={cls.stacktrace}
+                  textClassName="bg-red-900/50 break-words whitespace-pre-wrap max-h-96 overflow-y-auto"
                   header="Stacktrace"
                 >
                   {job.stacktrace.join('\n\n')}

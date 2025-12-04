@@ -1,15 +1,14 @@
 import React, { useMemo } from 'react';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import Button from '@mui/material/Button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import shallow from 'zustand/shallow';
 import { useRedisInfoModalStore } from '@/stores/redis-info-modal';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemText from '@mui/material/ListItemText';
-import makeStyles from '@mui/styles/makeStyles';
-import Box from '@mui/material/Box';
 import { useQuery } from 'react-query';
 import { useNetwork } from '@/hooks/use-network';
 import NetworkRequest from '../NetworkRequest';
@@ -20,40 +19,24 @@ import isNil from 'lodash/isNil';
 
 type TKVPairs = [key: string, value: string][];
 
-const useStyles = makeStyles({
-  root: {
-    width: 400,
-    '@media(max-width: 440px)': {
-      width: 'auto',
-    },
-  },
-  keyValueRoot: {
-    display: 'flex',
-    justifyContent: 'space-between',
-  },
-});
 type TKVProps = {
   k: string;
   v?: string;
 };
+
 const KV = ({ k, v }: TKVProps) => {
-  const cls = useStyles();
   return (
-    <ListItem divider>
-      <ListItemText>
-        <Box className={cls.keyValueRoot}>
-          <span>{k}</span>
-          <span>{v}</span>
-        </Box>
-      </ListItemText>
-    </ListItem>
+    <div className="flex justify-between items-center py-2 border-b last:border-b-0">
+      <span className="font-medium text-sm">{k}</span>
+      <span className="text-sm text-muted-foreground">{v}</span>
+    </div>
   );
 };
+
 const RedisInfo = () => {
   const {
     queries: { getRedisInfo },
   } = useNetwork();
-  const cls = useStyles();
   const onClose = useRedisInfoModalStore((state) => state.close);
   const refetchInterval = getPollingInterval();
   const { data, status, refetch } = useQuery(
@@ -64,6 +47,7 @@ const RedisInfo = () => {
       select: (data) => data?.redisInfo,
     }
   );
+
   const pairs: TKVPairs = useMemo(() => {
     if (!data) return [];
     return [
@@ -81,32 +65,37 @@ const RedisInfo = () => {
       ['Port', data.tcp_port],
     ].filter(([, v]) => !isNil(v)) as TKVPairs;
   }, [data]);
+
   return (
     <>
-      <DialogContent className={cls.root}>
+      <DialogHeader>
+        <DialogTitle>Redis Info</DialogTitle>
+      </DialogHeader>
+      <DialogContent className="w-full max-w-md">
         <NetworkRequest status={status} refetch={refetch}>
-          <List dense>
+          <div className="space-y-1">
             {pairs.map(([k, v], idx) => (
               <KV key={idx} k={k} v={v} />
             ))}
-          </List>
+          </div>
         </NetworkRequest>
       </DialogContent>
-      <DialogActions>
-        <Button color="inherit" onClick={onClose}>
+      <DialogFooter>
+        <Button variant="outline" onClick={onClose}>
           Close
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </>
   );
 };
+
 export default function RedisInfoModal() {
   const [isOpen, onClose] = useRedisInfoModalStore(
     (state) => [state.isOpen, state.close],
     shallow
   );
   return (
-    <Dialog open={isOpen} onClose={onClose}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <RedisInfo />
     </Dialog>
   );

@@ -1,108 +1,80 @@
 import React from 'react';
-import Paper from '@mui/material/Paper';
-import Chip from '@mui/material/Chip';
-import makeStyles from '@mui/styles/makeStyles';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useQueueCounts } from './hooks';
-import TextField from '@mui/material/TextField';
-import MenuItem from '@mui/material/MenuItem';
 import { OrderEnum } from '@/typings/gql';
 import { useAtom } from 'jotai';
 import { jobIdAtom, jobsOrderAtom } from '@/atoms/workspaces';
 import DataSearch from './DataSearch';
 import DataSearchTip from './DataSearch/Tip';
-
-const useStyles = makeStyles((theme) => ({
-  root: {
-    marginBottom: theme.spacing(1),
-    padding: theme.spacing(1),
-  },
-  statuses: {
-    display: 'flex',
-    justifyContent: 'flex-start',
-    maxWidth: '100%',
-    overflowX: 'auto',
-    flexWrap: 'nowrap',
-    marginBottom: theme.spacing(1),
-    '-webkit-overflow-scrolling': 'touch',
-    '& > *': {
-      margin: theme.spacing(0.5),
-    },
-  },
-  count: {
-    width: 'auto !important',
-    backgroundColor: 'transparent !important',
-    display: 'flex',
-    alignItems: 'center',
-  },
-  textFields: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    marginBottom: theme.spacing(1),
-    '& > *': {
-      marginRight: theme.spacing(1),
-      marginTop: theme.spacing(1),
-    },
-  },
-  sortField: {
-    minWidth: '90px',
-  },
-  dataSearchField: {
-    flex: 1,
-    minWidth: '300px',
-  },
-  dataSearchTip: {
-    marginBottom: theme.spacing(1),
-  },
-}));
+import { cn } from '@/lib/utils';
 
 export default function JobsFilters() {
-  const cls = useStyles();
   const counts = useQueueCounts();
   const [jobId, changeJobId] = useAtom(jobIdAtom);
   const [order, changeOrder] = useAtom(jobsOrderAtom);
+
   return (
-    <Paper className={cls.root}>
-      <div className={cls.statuses}>
+    <Card className="mb-2 p-2">
+      <div className="flex justify-start max-w-full overflow-x-auto flex-nowrap mb-2 gap-2">
         {counts.map(({ value, label, isActive, onClick }, idx) => (
-          <Chip
-            classes={{
-              avatar: cls.count,
-            }}
-            avatar={<div>{value}</div>}
+          <Badge
             key={idx}
             onClick={onClick}
-            color={isActive ? 'primary' : 'default'}
-            label={label}
-          />
+            variant={isActive ? 'default' : 'secondary'}
+            className="cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-2 whitespace-nowrap"
+          >
+            <span className="font-bold">{value}</span>
+            <span>{label}</span>
+          </Badge>
         ))}
       </div>
-      <DataSearchTip className={cls.dataSearchTip} />
-      <div className={cls.textFields}>
-        <TextField
-          value={jobId}
-          onChange={(e) => changeJobId(e.target.value)}
-          label="Job ID"
-          variant="outlined"
-          id="jobs-filters_id"
-          size="small"
-        />
-        <TextField
-          variant="outlined"
-          size="small"
-          className={cls.sortField}
-          value={order}
-          onChange={(e) => {
-            changeOrder(e.target.value as OrderEnum);
-          }}
-          select
-          label="Order"
-          id="jobs-filters_order"
-        >
-          <MenuItem value={OrderEnum.Desc}>DESC</MenuItem>
-          <MenuItem value={OrderEnum.Asc}>ASC</MenuItem>
-        </TextField>
-        <DataSearch className={cls.dataSearchField} />
+
+      <DataSearchTip className="mb-2" />
+
+      <div className="flex flex-wrap gap-2 mb-2">
+        <div className="space-y-1">
+          <Label htmlFor="jobs-filters_id" className="sr-only">
+            Job ID
+          </Label>
+          <Input
+            value={jobId}
+            onChange={(e) => changeJobId(e.target.value)}
+            placeholder="Job ID"
+            id="jobs-filters_id"
+            className="h-9 w-32"
+          />
+        </div>
+
+        <div className="space-y-1 min-w-[90px]">
+          <Label htmlFor="jobs-filters_order" className="sr-only">
+            Order
+          </Label>
+          <Select
+            value={order}
+            onValueChange={(value) => changeOrder(value as OrderEnum)}
+          >
+            <SelectTrigger id="jobs-filters_order" className="h-9">
+              <SelectValue placeholder="Order" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={OrderEnum.Desc}>DESC</SelectItem>
+              <SelectItem value={OrderEnum.Asc}>ASC</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <DataSearch className="flex-1 min-w-[300px]" />
       </div>
-    </Paper>
+    </Card>
   );
 }

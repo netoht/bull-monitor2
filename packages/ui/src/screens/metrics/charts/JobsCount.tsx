@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import Paper from '@mui/material/Paper';
+import { Card } from '@/components/ui/card';
 import * as Chart from 'recharts';
 import { JobStatus } from '@/typings/gql';
 import { useJobStatusesPalette } from '@/components/JobStatusChip/hooks';
@@ -15,7 +15,7 @@ const JobsCountChart = ({ metrics }: TChartProps) => {
   const cls = useChartStyles();
   const palette = useJobStatusesPalette();
   return (
-    <Paper className={cls.root}>
+    <Card className={cls.root}>
       <Chart.ResponsiveContainer width="100%" height="100%">
         <Chart.LineChart
           data={metrics}
@@ -60,7 +60,7 @@ const JobsCountChart = ({ metrics }: TChartProps) => {
           ))}
         </Chart.LineChart>
       </Chart.ResponsiveContainer>
-    </Paper>
+    </Card>
   );
 };
 

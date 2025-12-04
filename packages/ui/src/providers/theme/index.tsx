@@ -1,13 +1,11 @@
 import React from 'react';
-import { getMuiTheme } from '@/stores/theme';
-import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
-import { StyledEngineProvider } from '@mui/styled-engine';
+import { useTheme } from '@/stores/theme';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
-export const ThemeProvider: React.FC = (props) => {
-  const muiTheme = getMuiTheme();
-  return (
-    <StyledEngineProvider injectFirst>
-      <MuiThemeProvider theme={muiTheme}>{props.children}</MuiThemeProvider>
-    </StyledEngineProvider>
-  );
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = (
+  props
+) => {
+  useTheme(); // This hook applies the theme to the document
+
+  return <TooltipProvider>{props.children}</TooltipProvider>;
 };

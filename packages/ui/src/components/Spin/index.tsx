@@ -1,23 +1,9 @@
 import React from 'react';
-import CircularProgress from '@mui/material/CircularProgress';
-import type { CircularProgressProps } from '@mui/material/CircularProgress';
+import { Spinner } from '@/components/ui/spinner';
+import type { SpinnerProps } from '@/components/ui/spinner';
 
-type TProps = CircularProgressProps & {
-  centered: boolean;
-};
-export default function Spin({ centered, ...props }: TProps) {
-  if (centered) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          margin: '20px 0',
-        }}
-      >
-        <CircularProgress {...props} />
-      </div>
-    );
-  }
-  return <CircularProgress {...props} />;
+type TProps = SpinnerProps;
+
+export default function Spin(props: TProps) {
+  return <Spinner {...props} />;
 }

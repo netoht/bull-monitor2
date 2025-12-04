@@ -1,6 +1,11 @@
-import { useSnackbar } from 'notistack';
+import { toast as sonnerToast } from 'sonner';
 
 export const useToast = () => {
-  const { enqueueSnackbar } = useSnackbar();
-  return enqueueSnackbar;
+  return {
+    toast: sonnerToast,
+    success: (message: string) => sonnerToast.success(message),
+    error: (message: string) => sonnerToast.error(message),
+    info: (message: string) => sonnerToast.info(message),
+    warning: (message: string) => sonnerToast.warning(message),
+  };
 };

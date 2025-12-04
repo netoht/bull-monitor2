@@ -1,7 +1,13 @@
-version: '3'
 services:
+  redis-insights:
+    image: 'redis/redisinsight:2.70'
+    restart: unless-stopped
+    logging:
+      driver: none
+    ports:
+      - '${REDIS_INSIGHTS_PORT}:5540'
   redis:
-    image: 'redis:5.0.4-alpine'
+    image: 'redis:8.4-alpine'
     restart: unless-stopped
     logging:
       driver: none
@@ -11,6 +17,7 @@ services:
       context: ./server
     ports:
       - '${PORT}:${PORT}'
+      - '${DEBUG_PORT}:9229'
     environment:
       - PORT
       - REDIS_URI=redis://redis:6379

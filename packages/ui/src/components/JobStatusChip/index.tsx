@@ -1,8 +1,9 @@
 import React from 'react';
-import Chip from '@mui/material/Chip';
+import { Badge } from '@/components/ui/badge';
 import type { JobStatus } from '@/typings/gql';
 import isUndefined from 'lodash/isUndefined';
 import { useJobStatusColor } from './hooks';
+import { cn } from '@/lib/utils';
 
 type TProps = {
   status: JobStatus;
@@ -14,14 +15,17 @@ type TProps = {
 export default function JobStatusChip(props: TProps) {
   const backgroundColor = useJobStatusColor(props.status);
   return (
-    <Chip
+    <Badge
       style={{
         color: '#fff',
         backgroundColor,
       }}
-      size={props.size}
-      className={props.className}
-      label={isUndefined(props.label) ? props.status : props.label}
-    />
+      className={cn(
+        props.size === 'small' ? 'text-xs px-2 py-0' : 'text-sm px-2.5 py-0.5',
+        props.className
+      )}
+    >
+      {isUndefined(props.label) ? props.status : props.label}
+    </Badge>
   );
 }

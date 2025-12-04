@@ -7,7 +7,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/s-r-x/bull-monitor.git",
+    "url": "https://github.com/netoht/bull-monitor2.git",
     "directory": "packages/fastify"
   },
   "author": "Ilya Strus <strax1990@gmail.com>",

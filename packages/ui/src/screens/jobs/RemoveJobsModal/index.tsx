@@ -1,32 +1,23 @@
 import React from 'react';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import Button from '@mui/material/Button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import shallow from 'zustand/shallow';
 import { useNetwork } from '@/hooks/use-network';
 import { useAbstractMutation } from '@/hooks/use-abstract-mutation';
-import TextField from '@mui/material/TextField';
-import makeStyles from '@mui/styles/makeStyles';
 import { useRemoveJobsModalStore } from '@/stores/remove-jobs-modal';
 import { activeQueueAtom } from '@/atoms/workspaces';
 import { useAtomValue } from 'jotai/utils';
 
-const useStyles = makeStyles((theme) => ({
-  container: {
-    minWidth: 320,
-  },
-  formControl: {
-    marginBottom: theme.spacing(2),
-  },
-  form: {
-    width: '100%',
-  },
-}));
-
 const RemoveJobs = () => {
   const [pattern, setPattern] = React.useState('');
-  const classes = useStyles();
   const queue = useAtomValue(activeQueueAtom) as string;
 
   const {
@@ -46,49 +37,50 @@ const RemoveJobs = () => {
       pattern,
     });
   };
+
   return (
-    <>
-      <DialogContent className={classes.container}>
-        <form
-          onSubmit={onSubmit}
-          id="remove-jobs_form"
-          className={classes.form}
-        >
-          <TextField
-            fullWidth
-            variant="outlined"
+    <DialogContent className="sm:max-w-[425px]">
+      <DialogHeader>
+        <DialogTitle>Remove Jobs</DialogTitle>
+      </DialogHeader>
+      <form
+        onSubmit={onSubmit}
+        id="remove-jobs_form"
+        className="w-full space-y-4 py-4"
+      >
+        <div className="space-y-2">
+          <Label htmlFor="remove-jobs_pattern">Pattern</Label>
+          <Input
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             id="remove-jobs_pattern"
-            label="Pattern"
             required
-            className={classes.formControl}
           />
-        </form>
-      </DialogContent>
-      <DialogActions>
-        <Button color="inherit" onClick={onClose}>
+        </div>
+      </form>
+      <DialogFooter>
+        <Button variant="outline" onClick={onClose}>
           Cancel
         </Button>
         <Button
-          color="inherit"
           disabled={mutation.isLoading}
           type="submit"
           form="remove-jobs_form"
         >
           Submit
         </Button>
-      </DialogActions>
-    </>
+      </DialogFooter>
+    </DialogContent>
   );
 };
+
 export default function RemoveJobsModal() {
   const [isOpen, onClose] = useRemoveJobsModalStore(
     (state) => [state.isOpen, state.close],
     shallow
   );
   return (
-    <Dialog open={isOpen} onClose={onClose}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <RemoveJobs />
     </Dialog>
   );

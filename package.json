@@ -4,9 +4,9 @@
   "description": "",
   "repository": {
     "type": "git",
-    "url": "https://github.com/s-r-x/bull-monitor.git"
+    "url": "https://github.com/netoht/bull-monitor2.git"
   },
-  "homepage": "https://s-r-x.github.io/bull-monitor",
+  "homepage": "https://netoht.github.io/bull-monitor2",
   "main": "index.js",
   "keywords": [],
   "author": "",

@@ -1,52 +1,38 @@
 import React from 'react';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import Button from '@mui/material/Button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import shallow from 'zustand/shallow';
 import { useQuery } from 'react-query';
 import { QueryKeysConfig } from '@/config/query-keys';
 import { useJobLogsStore } from '@/stores/job-logs';
-import TextField from '@mui/material/TextField';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemText from '@mui/material/ListItemText';
 import { useNetwork } from '@/hooks/use-network';
 import { useAbstractMutation } from '@/hooks/use-abstract-mutation';
 import NetworkRequest from '@/components/NetworkRequest';
-import makeStyles from '@mui/styles/makeStyles';
 import { useQueueData } from '@/hooks/use-queue-data';
-
-const useStyles = makeStyles((theme) => ({
-  root: {
-    width: 500,
-    '@media(max-width: 540px)': {
-      width: 'auto',
-    },
-  },
-  inputRoot: {
-    display: 'flex',
-    alignItems: 'center',
-    '& button': {
-      marginLeft: theme.spacing(1),
-    },
-  },
-}));
 
 const JobLogs = () => {
   const [log, setLog] = React.useState('');
-  const cls = useStyles();
   const {
     queries: { getJobLogs },
     mutations: { createJobLog },
   } = useNetwork();
   const [onClose, jobIdentity] = useJobLogsStore(
-    (state) => [
-      state.close,
-      state.jobIdentity as NonNullable<typeof state.jobIdentity>,
-    ],
+    (state) => [state.close, state.jobIdentity],
     shallow
   );
+
+  // Guard: return early if jobIdentity is null
+  if (!jobIdentity) {
+    return null;
+  }
+
   const readonly = !!useQueueData(jobIdentity.queue)?.readonly;
   const { status, refetch, data } = useQuery(
     [QueryKeysConfig.jobLogs, jobIdentity],
@@ -70,48 +56,54 @@ const JobLogs = () => {
       row: log,
     });
   };
+
   return (
     <>
-      <DialogContent className={cls.root}>
-        <form aria-disabled={readonly} onSubmit={onSubmit} autoComplete="off">
-          <div className={cls.inputRoot}>
-            <TextField
+      <DialogHeader>
+        <DialogTitle>Job Logs</DialogTitle>
+      </DialogHeader>
+      <DialogContent className="max-w-[500px] w-full">
+        <form onSubmit={onSubmit} autoComplete="off" className="mb-4">
+          <div className="flex items-center gap-2">
+            <Input
               disabled={readonly}
-              fullWidth
               value={log}
               onChange={(e) => setLog(e.target.value)}
               required
               id="job-log-input"
-              label="Log"
+              placeholder="Log"
             />
-            <Button color="inherit" disabled={readonly} type="submit">
-              submit
+            <Button disabled={readonly} type="submit">
+              Submit
             </Button>
           </div>
         </form>
         <NetworkRequest status={status} refetch={refetch}>
-          <List dense>
+          <div className="space-y-2">
             {data?.job?.logs?.logs.map((log, idx) => (
-              <ListItem divider={true} disableGutters key={idx}>
-                <ListItemText primary={log} />
-              </ListItem>
+              <div key={idx} className="py-2 border-b last:border-b-0">
+                <p className="text-sm">{log}</p>
+              </div>
             ))}
-          </List>
+          </div>
         </NetworkRequest>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Close</Button>
-      </DialogActions>
+      <DialogFooter>
+        <Button variant="outline" onClick={onClose}>
+          Close
+        </Button>
+      </DialogFooter>
     </>
   );
 };
+
 export default function JobLogsModal() {
   const [isOpen, onClose] = useJobLogsStore(
     (state) => [state.isOpen, state.close],
     shallow
   );
   return (
-    <Dialog open={isOpen} onClose={onClose}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <JobLogs />
     </Dialog>
   );

@@ -6,12 +6,14 @@ import RemoveJobsModal from './RemoveJobsModal';
 
 const JobsScreen = () => {
   return (
-    <>
+    <div className="flex flex-col h-full gap-4">
       <Filters />
-      <List />
+      <div className="flex-1 min-h-0">
+        <List />
+      </div>
       <CreateJobModal />
       <RemoveJobsModal />
-    </>
+    </div>
   );
 };
 

@@ -1,36 +1,21 @@
 import React, { memo, useCallback } from 'react';
-import ListItem from '@mui/material/ListItem';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
 import JobsCount from './JobsCount';
-import PauseIcon from '@mui/icons-material/Pause';
-import BlockIcon from '@mui/icons-material/Block';
-import makeStyles from '@mui/styles/makeStyles';
-import Typography from '@mui/material/Typography';
+import { Pause, Ban } from 'lucide-react';
 import { useJobsCountArray, useQueueWorkspaceLabel } from './hooks';
 import type { GetQueuesQuery, JobStatus } from '@/typings/gql';
 import type { Maybe } from '@/typings/utils';
-
-const useStyles = makeStyles((theme) => ({
-  listItem: {
-    position: 'relative',
-    paddingRight: theme.spacing(1),
-    '& .MuiListItemIcon-root': {
-      minWidth: 32,
-    },
-  },
-}));
+import { cn } from '@/lib/utils';
 
 type TProps = {
   queue: NonNullable<GetQueuesQuery['queues']>[0];
   isSelected: boolean;
-
   onSelect: (queue: string, label: string, status?: Maybe<JobStatus>) => void;
 };
+
 const DrawerQueue = (props: TProps) => {
-  const cls = useStyles();
   const workspaceLabel = useQueueWorkspaceLabel(props.queue);
   const { id, isPaused, readonly } = props.queue;
+
   const onSelect: React.MouseEventHandler<HTMLDivElement> = useCallback(
     (e) => {
       const tar = e.target as HTMLElement;
@@ -43,38 +28,34 @@ const DrawerQueue = (props: TProps) => {
     },
     [id, workspaceLabel]
   );
+
   const countArray = useJobsCountArray(props.queue.jobsCounts);
+
   return (
-    <ListItem
+    <div
       onClick={onSelect}
-      selected={props.isSelected}
-      className={cls.listItem}
-      dense
-      button
+      className={cn(
+        'relative flex items-start gap-2 px-4 py-2 pr-2 cursor-pointer hover:bg-accent transition-colors',
+        props.isSelected && 'bg-accent'
+      )}
     >
       {(readonly || isPaused) && (
-        <ListItemIcon>
-          <ListItemIcon title={isPaused ? 'Paused' : 'Readonly'}>
-            {isPaused ? <PauseIcon /> : <BlockIcon />}
-          </ListItemIcon>
-        </ListItemIcon>
+        <div
+          className="flex-shrink-0 w-8 flex items-center justify-center"
+          title={isPaused ? 'Paused' : 'Readonly'}
+        >
+          {isPaused ? (
+            <Pause className="h-4 w-4" />
+          ) : (
+            <Ban className="h-4 w-4" />
+          )}
+        </div>
       )}
-      <ListItemText
-        disableTypography
-        primary={
-          <Typography
-            style={{
-              textOverflow: 'ellipsis',
-              overflow: 'hidden',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {props.queue.name}
-          </Typography>
-        }
-        secondary={<JobsCount count={countArray} />}
-      />
-    </ListItem>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-medium truncate">{props.queue.name}</div>
+        <JobsCount count={countArray} />
+      </div>
+    </div>
   );
 };
 

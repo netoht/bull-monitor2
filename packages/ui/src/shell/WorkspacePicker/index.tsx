@@ -1,8 +1,8 @@
 import React from 'react';
-import Chip from '@mui/material/Chip';
-import Paper from '@mui/material/Paper';
-import makeStyles from '@mui/styles/makeStyles';
-import AddIcon from '@mui/icons-material/Add';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Plus, X } from 'lucide-react';
 import { useAtomValue, useUpdateAtom } from 'jotai/utils';
 import {
   activeWorkspaceIdAtom,
@@ -15,30 +15,7 @@ import {
 } from '@/atoms/workspaces';
 import { useAtom } from 'jotai';
 import { WorkspacesConfig } from '@/config/workspaces';
-import IconButton from '@mui/material/IconButton';
-
-const useStyles = makeStyles((theme) => ({
-  root: {
-    marginBottom: theme.spacing(1),
-    padding: theme.spacing(1),
-    paddingBottom: 0,
-  },
-  chips: {
-    display: 'flex',
-    justifyContent: 'flex-start',
-    flexWrap: 'wrap',
-    marginBottom: theme.spacing(1),
-    '& > *': {
-      margin: theme.spacing(0.5),
-    },
-    [theme.breakpoints.down('xl')]: {
-      maxWidth: '100%',
-      overflowX: 'auto',
-      flexWrap: 'nowrap',
-      '-webkit-overflow-scrolling': 'touch',
-    },
-  },
-}));
+import { cn } from '@/lib/utils';
 
 export default function WorkspacePicker() {
   const workspaces = useAtomValue(workspacesListAtom);
@@ -50,31 +27,46 @@ export default function WorkspacePicker() {
   const queue = useAtomValue(activeQueueAtom) as string;
   const queueLabel = useAtomValue(activeQueueLabelAtom) as string;
   const removeWorkspace = useUpdateAtom(removeWorkspaceAtom);
-  const cls = useStyles();
+
   return (
-    <Paper className={cls.root}>
-      <div className={cls.chips}>
+    <Card className="mb-2 p-2 pb-0">
+      <div className="flex justify-start flex-wrap mb-2 gap-2 max-w-full xl:flex-wrap overflow-x-auto">
         {workspaces.map(({ id, queueLabel }) => (
-          <Chip
-            color={id === activeWorkspace ? 'primary' : 'default'}
-            onDelete={
-              workspacesSize > 1 ? () => removeWorkspace(id) : undefined
-            }
-            onClick={() => changeActiveWorkspace(id)}
+          <Badge
             key={id}
-            label={queueLabel}
-          />
+            variant={id === activeWorkspace ? 'default' : 'secondary'}
+            className={cn(
+              'cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1 text-sm px-3 py-1',
+              id === activeWorkspace && 'ring-2 ring-primary'
+            )}
+            onClick={() => changeActiveWorkspace(id)}
+          >
+            {queueLabel}
+            {workspacesSize > 1 && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  removeWorkspace(id);
+                }}
+                className="ml-1 hover:bg-white/20 rounded-full p-0.5"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </Badge>
         ))}
         {workspacesSize < WorkspacesConfig.maxWorkspaces && (
-          <IconButton
+          <Button
             onClick={() => addWorkspace({ queue, queueLabel })}
             aria-label="Add workspace"
-            size="small"
+            size="sm"
+            variant="outline"
+            className="h-auto py-1"
           >
-            <AddIcon />
-          </IconButton>
+            <Plus className="h-4 w-4" />
+          </Button>
         )}
       </div>
-    </Paper>
+    </Card>
   );
 }

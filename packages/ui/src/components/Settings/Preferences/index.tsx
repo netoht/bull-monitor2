@@ -1,7 +1,6 @@
 import React from 'react';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Switch from '@mui/material/Switch';
-import FormControl from '@mui/material/FormControl';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { usePreferencesStore } from '@/stores/preferences';
 
 export default function Preferences() {
@@ -17,64 +16,66 @@ export default function Preferences() {
     toggleExpandJobStackTrace,
     toggleExpandJobReturnValue,
   } = usePreferencesStore();
+
   return (
-    <>
-      <div>
-        <FormControl margin="dense">
-          <FormControlLabel
-            control={
-              <Switch
-                checked={confirmDangerousActions}
-                onChange={toggleConfirmDangerousActions}
-              />
-            }
-            label="Confirm dangerous actions"
+    <div className="space-y-4">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between space-x-2">
+          <Label htmlFor="confirm-dangerous" className="flex-1 cursor-pointer">
+            Confirm dangerous actions
+          </Label>
+          <Switch
+            id="confirm-dangerous"
+            checked={confirmDangerousActions}
+            onCheckedChange={toggleConfirmDangerousActions}
           />
-        </FormControl>
-        <FormControl margin="dense">
-          <FormControlLabel
-            control={
-              <Switch
-                checked={groupQueuesByPrefix}
-                onChange={toggleGroupQueuesByPrefix}
-              />
-            }
-            label="Group queues by prefix"
+        </div>
+        <div className="flex items-center justify-between space-x-2">
+          <Label htmlFor="group-queues" className="flex-1 cursor-pointer">
+            Group queues by prefix
+          </Label>
+          <Switch
+            id="group-queues"
+            checked={groupQueuesByPrefix}
+            onCheckedChange={toggleGroupQueuesByPrefix}
           />
-        </FormControl>
+        </div>
       </div>
-      <div>
-        <FormControl margin="dense">
-          <FormControlLabel
-            control={
-              <Switch checked={expandJobData} onChange={toggleExpandJobData} />
-            }
-            label="Expand job's data by default"
+      <div className="space-y-3">
+        <div className="flex items-center justify-between space-x-2">
+          <Label htmlFor="expand-job-data" className="flex-1 cursor-pointer">
+            Expand job's data by default
+          </Label>
+          <Switch
+            id="expand-job-data"
+            checked={expandJobData}
+            onCheckedChange={toggleExpandJobData}
           />
-        </FormControl>
-        <FormControl margin="dense">
-          <FormControlLabel
-            control={
-              <Switch
-                checked={expandJobReturnValue}
-                onChange={toggleExpandJobReturnValue}
-              />
-            }
-            label="Expand job's return value by default"
+        </div>
+        <div className="flex items-center justify-between space-x-2">
+          <Label
+            htmlFor="expand-return-value"
+            className="flex-1 cursor-pointer"
+          >
+            Expand job's return value by default
+          </Label>
+          <Switch
+            id="expand-return-value"
+            checked={expandJobReturnValue}
+            onCheckedChange={toggleExpandJobReturnValue}
           />
-        </FormControl>
-        <FormControl margin="dense">
-          <FormControlLabel
-            control={
-              <Switch
-                checked={expandJobStackTrace}
-                onChange={toggleExpandJobStackTrace}
-              />
-            }
-            label="Expand job's stacktrace return value by default"
+        </div>
+        <div className="flex items-center justify-between space-x-2">
+          <Label htmlFor="expand-stacktrace" className="flex-1 cursor-pointer">
+            Expand job's stacktrace return value by default
+          </Label>
+          <Switch
+            id="expand-stacktrace"
+            checked={expandJobStackTrace}
+            onCheckedChange={toggleExpandJobStackTrace}
           />
-        </FormControl>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

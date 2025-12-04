@@ -1,9 +1,7 @@
 import React from 'react';
 import Job from './Job';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableContainer from '@mui/material/TableContainer';
-import Paper from '@mui/material/Paper';
+import { Table, TableBody, TableHeader } from '@/components/ui/table';
+import { Card } from '@/components/ui/card';
 import Pagination from './Pagination';
 import DataEditor from '../DataEditorModal';
 import JobLogsModal from '../LogsModal';
@@ -26,11 +24,11 @@ export default function Jobs() {
   );
   const readonly = !!useQueueData(queue)?.readonly;
   return (
-    <Paper>
+    <Card className="flex flex-col h-full overflow-hidden">
       <NetworkRequest status={status} refetch={refetch} error={error}>
         <TableToolbar />
-        <TableContainer>
-          <Table size="medium">
+        <div className="flex-1 overflow-auto">
+          <Table className="min-w-[900px]">
             <TableHead jobs={data?.jobs} />
             <TableBody>
               {data?.jobs?.map((job) => (
@@ -46,11 +44,11 @@ export default function Jobs() {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
+        </div>
         <Pagination />
       </NetworkRequest>
       <DataEditor />
       <JobLogsModal />
-    </Paper>
+    </Card>
   );
 }

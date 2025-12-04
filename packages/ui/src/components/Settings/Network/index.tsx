@@ -1,10 +1,14 @@
 import React from 'react';
-import TextField from '@mui/material/TextField';
-import MenuItem from '@mui/material/MenuItem';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { useNetworkSettingsStore } from '@/stores/network-settings';
-import Switch from '@mui/material/Switch';
-import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import ms from 'ms';
 
 const minute = 60000;
@@ -19,6 +23,7 @@ const AVAILABLE_POLLING_INTERVALS = [
   minute * 10,
   minute * 30,
 ];
+
 export default function NetworkSettings() {
   const {
     pollingInterval,
@@ -28,46 +33,47 @@ export default function NetworkSettings() {
     textSearchPollingDisabled,
     toggleTextSearchPollingDisabled,
   } = useNetworkSettingsStore();
+
   return (
-    <div>
-      <TextField
-        variant="outlined"
-        margin="normal"
-        value={pollingInterval}
-        onChange={(e) => changePollingInterval(Number(e.target.value))}
-        fullWidth
-        select
-        id="network__polling-interval"
-        label="Polling Interval"
-      >
-        {AVAILABLE_POLLING_INTERVALS.map((interval) => (
-          <MenuItem key={interval} value={interval}>
-            {interval ? ms(interval, { long: true }) : 'Disable'}
-          </MenuItem>
-        ))}
-      </TextField>
-      <FormControl margin="dense">
-        <FormControlLabel
-          control={
-            <Switch
-              checked={shouldFetchData}
-              onChange={toggleShouldFetchData}
-            />
-          }
-          label="Fetch and render data"
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="network__polling-interval">Polling Interval</Label>
+        <Select
+          value={String(pollingInterval)}
+          onValueChange={(value) => changePollingInterval(Number(value))}
+        >
+          <SelectTrigger id="network__polling-interval">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {AVAILABLE_POLLING_INTERVALS.map((interval) => (
+              <SelectItem key={interval} value={String(interval)}>
+                {interval ? ms(interval, { long: true }) : 'Disable'}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex items-center justify-between space-x-2">
+        <Label htmlFor="fetch-data" className="flex-1 cursor-pointer">
+          Fetch and render data
+        </Label>
+        <Switch
+          id="fetch-data"
+          checked={shouldFetchData}
+          onCheckedChange={toggleShouldFetchData}
         />
-      </FormControl>
-      <FormControl margin="dense">
-        <FormControlLabel
-          control={
-            <Switch
-              checked={textSearchPollingDisabled}
-              onChange={toggleTextSearchPollingDisabled}
-            />
-          }
-          label="Disable jobs polling while performing a text search"
+      </div>
+      <div className="flex items-center justify-between space-x-2">
+        <Label htmlFor="text-search-polling" className="flex-1 cursor-pointer">
+          Disable jobs polling while performing a text search
+        </Label>
+        <Switch
+          id="text-search-polling"
+          checked={textSearchPollingDisabled}
+          onCheckedChange={toggleTextSearchPollingDisabled}
         />
-      </FormControl>
+      </div>
     </div>
   );
 }

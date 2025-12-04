@@ -1,45 +1,23 @@
 import React, { useCallback, memo } from 'react';
-import BaseAppBar from '@mui/material/AppBar';
-import IconButton from '@mui/material/IconButton';
-import MenuIcon from '@mui/icons-material/Menu';
-import GitHubIcon from '@mui/icons-material/GitHub';
-import Toolbar from '@mui/material/Toolbar';
-import makeStyles from '@mui/styles/makeStyles';
-import type { Theme } from '@mui/material/styles';
+import { Menu, Github, Settings, Share, TrendingUp, List } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from '@/components/ui/tooltip';
 import { useDrawerState } from '@/stores/drawer';
-import SettingsIcon from '@mui/icons-material/Settings';
-import ShareIcon from '@mui/icons-material/Share';
 import { useSettingsModalStore } from '@/stores/settings-modal';
-import Tooltip from '@mui/material/Tooltip';
-import Box from '@mui/material/Box';
 import { useRedisInfoModalStore } from '@/stores/redis-info-modal';
 import RedisLogo from '@/components/RedisLogo';
 import Logo from '@/components/Logo';
 import { useShareActiveWorkspace } from '@/hooks/use-share';
-import MetricsScreenIcon from '@mui/icons-material/Timeline';
-import JobsScreenIcon from '@mui/icons-material/ViewList';
 import { useActiveScreenStore } from '@/stores/active-screen';
 import { LinksConfig } from '@/config/links';
 import { EnvConfig } from '@/config/env';
 import { useQueryClient } from 'react-query';
 import { QueryKeysConfig } from '@/config/query-keys';
 import { useNetwork } from '@/hooks/use-network';
-
-const useStyles = makeStyles((theme: Theme) => ({
-  appBar: {
-    zIndex: theme.zIndex.drawer + 1,
-  },
-  menuButton: {
-    marginRight: theme.spacing(0.5),
-    [theme.breakpoints.up('md')]: {
-      display: 'none',
-    },
-  },
-  right: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-}));
 
 export default memo(function AppBar() {
   const queryClient = useQueryClient();
@@ -53,7 +31,7 @@ export default memo(function AppBar() {
       queryClient.prefetchQuery(QueryKeysConfig.redisInfo, getRedisInfo);
     }
   }, []);
-  const classes = useStyles();
+
   const toggleDrawer = useDrawerState((state) => state.toggle);
   const openSettings = useSettingsModalStore((state) => state.open);
   const openRedisInfo = useRedisInfoModalStore((state) => state.open);
@@ -61,70 +39,91 @@ export default memo(function AppBar() {
   const { screen, toggleScreen } = useActiveScreenStore();
 
   return (
-    <BaseAppBar position="fixed" className={classes.appBar}>
-      <Toolbar>
-        <IconButton
-          color="inherit"
-          aria-label="open drawer"
-          edge="start"
+    <header className="fixed top-0 left-0 right-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="flex h-14 items-center px-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="mr-2 md:hidden"
           onClick={toggleDrawer}
-          className={classes.menuButton}
-          size="large"
+          aria-label="open drawer"
         >
-          <MenuIcon />
-        </IconButton>
-        <Logo fill="white" width="130" />
-        <Box className={classes.right} marginLeft="auto">
+          <Menu className="h-5 w-5" />
+        </Button>
+        <Logo fill="currentColor" width="130" className="text-primary" />
+        <div className="ml-auto flex items-center gap-1">
           {EnvConfig.demo && (
-            <Tooltip title="Github repository">
-              <IconButton
-                href={LinksConfig.githubRepo}
-                target="_blank"
-                component="a"
-                color="inherit"
-                size="large"
-              >
-                <GitHubIcon />
-              </IconButton>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" asChild>
+                  <a
+                    href={LinksConfig.githubRepo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Github className="h-5 w-5" />
+                  </a>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Github repository</TooltipContent>
             </Tooltip>
           )}
-          <Tooltip title="Redis info">
-            <IconButton
-              onMouseEnter={onRedisHover}
-              onClick={openRedisInfo}
-              aria-label="redis info"
-              size="large"
-            >
-              <RedisLogo width="24" />
-            </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onMouseEnter={onRedisHover}
+                onClick={openRedisInfo}
+                aria-label="redis info"
+              >
+                <RedisLogo width="24" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Redis info</TooltipContent>
           </Tooltip>
-          <Tooltip title="Share active workspace">
-            <IconButton
-              onClick={shareWorkspace}
-              color="inherit"
-              aria-label="share active workspace"
-              size="large"
-            >
-              <ShareIcon />
-            </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={shareWorkspace}
+                aria-label="share active workspace"
+              >
+                <Share className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Share active workspace</TooltipContent>
           </Tooltip>
-          <Tooltip title={screen === 'jobs' ? 'Metrics' : 'Jobs'}>
-            <IconButton color="inherit" onClick={toggleScreen} size="large">
-              {screen === 'jobs' ? <MetricsScreenIcon /> : <JobsScreenIcon />}
-            </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" onClick={toggleScreen}>
+                {screen === 'jobs' ? (
+                  <TrendingUp className="h-5 w-5" />
+                ) : (
+                  <List className="h-5 w-5" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {screen === 'jobs' ? 'Metrics' : 'Jobs'}
+            </TooltipContent>
           </Tooltip>
-          <Tooltip title="Settings">
-            <IconButton
-              onClick={openSettings}
-              color="inherit"
-              aria-label="settings"
-              size="large"
-            >
-              <SettingsIcon />
-            </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={openSettings}
+                aria-label="settings"
+              >
+                <Settings className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Settings</TooltipContent>
           </Tooltip>
-        </Box>
-      </Toolbar>
-    </BaseAppBar>
+        </div>
+      </div>
+    </header>
   );
 });

@@ -1,10 +1,12 @@
 import React, { useCallback } from 'react';
-import TextField from '@mui/material/TextField';
+import { Input } from '@/components/ui/input';
 import { useQueuesFilterStore } from '@/stores/queues-filter';
+import { cn } from '@/lib/utils';
 
 type TProps = {
   className?: string;
 };
+
 export default function DrawerQueuesFilter(props: TProps) {
   const { name, changeName } = useQueuesFilterStore();
   const onChange: React.ChangeEventHandler<HTMLInputElement> = useCallback(
@@ -15,14 +17,12 @@ export default function DrawerQueuesFilter(props: TProps) {
   );
 
   return (
-    <TextField
-      className={props.className}
+    <Input
+      className={cn('h-9', props.className)}
       onChange={onChange}
       value={name}
       id="queues-filter-name"
-      label="Filter"
-      size="small"
-      variant="outlined"
+      placeholder="Filter queues..."
     />
   );
 }

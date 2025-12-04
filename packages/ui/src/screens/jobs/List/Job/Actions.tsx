@@ -1,18 +1,27 @@
 import React from 'react';
 import { JobStatus } from '@/typings/gql';
-import IconButton from '@mui/material/IconButton';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
-import MoreIcon from '@mui/icons-material/MoreHoriz';
-import InfoIcon from '@mui/icons-material/Info';
-import Tooltip from '@mui/material/Tooltip';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
+import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Trash2, Edit, MoreHorizontal, Info } from 'lucide-react';
 import { useDataEditorStore } from '@/stores/data-editor';
 import { useJobLogsStore } from '@/stores/job-logs';
 import { useAbstractMutation } from '@/hooks/use-abstract-mutation';
 import { useNetwork } from '@/hooks/use-network';
-import Popover from '@mui/material/Popover';
 import JobInfo from './Info';
 import { useExportJobsMutation } from '@/hooks/use-export-jobs-mutation';
 import { useToggle } from '@/hooks/use-toggle';
@@ -22,21 +31,14 @@ import type { TJobIdentity } from '@/typings';
 import type { TJobProps } from './typings';
 
 type TProps = Pick<TJobProps, 'job' | 'queue' | 'readonly'>;
+
 const JobActions = ({ job, queue, readonly }: TProps) => {
   const { mutations } = useNetwork();
   const openDataEditor = useDataEditorStore((state) => state.open);
   const openNewJobEditor = useCreateJobStore((state) => state.setInputAndOpen);
   const openJobLogs = useJobLogsStore((state) => state.open);
-  const infoPopoverId = `${job.id}-info-popover`;
-  const infoPopoverAnchor = React.useRef<any>(null);
   const [infoOpen, toggleInfoOpen, setInfoOpen] = useToggle();
-  const closeInfoPopover = () => setInfoOpen(false);
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const shareJob = useShareJob();
-
-  const handleClickMore = (event: React.MouseEvent<HTMLButtonElement>) =>
-    setAnchorEl(event.currentTarget);
-  const handleCloseMore = () => setAnchorEl(null);
 
   const removeMutation = useAbstractMutation({
     mutation: mutations.removeJob,
@@ -72,131 +74,139 @@ const JobActions = ({ job, queue, readonly }: TProps) => {
     invalidateSharedQueries: true,
   });
   const sharedMutationArg: TJobIdentity = { queue, id: job.id };
+
   return (
-    <>
-      <Tooltip title="Data">
-        <IconButton
-          disabled={readonly}
-          size="small"
-          onClick={() => openDataEditor(sharedMutationArg)}
-          color="primary"
-        >
-          <EditIcon />
-        </IconButton>
+    <div className="flex items-center gap-1">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            disabled={readonly}
+            onClick={() => openDataEditor(sharedMutationArg)}
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Data</TooltipContent>
       </Tooltip>
-      <Tooltip title="Delete job">
-        <IconButton
-          disabled={readonly}
-          size="small"
-          onClick={() => removeMutation.mutate(sharedMutationArg)}
-          color="secondary"
-        >
-          <DeleteIcon />
-        </IconButton>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            disabled={readonly}
+            onClick={(e) => {
+              e.stopPropagation();
+              removeMutation.mutate(sharedMutationArg);
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Delete job</TooltipContent>
       </Tooltip>
-      <IconButton
-        aria-haspopup="true"
-        aria-owns={infoPopoverId}
-        ref={infoPopoverAnchor}
-        onClick={toggleInfoOpen}
-        size="small"
-      >
-        <InfoIcon />
-      </IconButton>
-      <Popover
-        id={infoPopoverId}
-        onClose={closeInfoPopover}
-        open={infoOpen}
-        anchorEl={infoPopoverAnchor.current}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'center',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'center',
-        }}
-      >
-        <JobInfo job={job} />
+
+      <Popover open={infoOpen} onOpenChange={setInfoOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Info className="h-4 w-4" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-80">
+          <JobInfo job={job} />
+        </PopoverContent>
       </Popover>
 
-      <Tooltip title="More">
-        <IconButton size="small" onClick={handleClickMore}>
-          <MoreIcon />
-        </IconButton>
-      </Tooltip>
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={handleCloseMore}
-        onClick={handleCloseMore}
-      >
-        {job.status === JobStatus.Completed && (
-          <MenuItem
-            disabled={readonly}
+      <DropdownMenu>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <TooltipContent>More</TooltipContent>
+        </Tooltip>
+        <DropdownMenuContent>
+          {job.status === JobStatus.Completed && (
+            <DropdownMenuItem
+              disabled={readonly}
+              onClick={() =>
+                openNewJobEditor({
+                  name: job.name,
+                  data: job.data,
+                  options: job.opts,
+                })
+              }
+            >
+              Queue again
+            </DropdownMenuItem>
+          )}
+          {job.status === JobStatus.Failed && (
+            <DropdownMenuItem
+              disabled={readonly}
+              onClick={() => retryMutation.mutate(sharedMutationArg)}
+            >
+              Retry
+            </DropdownMenuItem>
+          )}
+          {job.status === JobStatus.Waiting && (
+            <>
+              <DropdownMenuItem
+                disabled={readonly}
+                onClick={() =>
+                  moveToCompletedMutation.mutate(sharedMutationArg)
+                }
+              >
+                Move to completed
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={readonly}
+                onClick={() => moveToFailedMutation.mutate(sharedMutationArg)}
+              >
+                Move to failed
+              </DropdownMenuItem>
+            </>
+          )}
+          <DropdownMenuItem
             onClick={() =>
-              openNewJobEditor({
-                name: job.name,
-                data: job.data,
-                options: job.opts,
+              exportMutation.mutate({
+                queue,
+                ids: [job.id],
               })
             }
           >
-            Queue again
-          </MenuItem>
-        )}
-        {job.status === JobStatus.Failed && (
-          <MenuItem
+            Save as JSON
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => shareJob(job.id)}>
+            Share
+          </DropdownMenuItem>
+          {job.status === JobStatus.Delayed && (
+            <DropdownMenuItem
+              disabled={readonly}
+              onClick={() => promoteMutation.mutate(sharedMutationArg)}
+            >
+              Promote
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem
             disabled={readonly}
-            onClick={() => retryMutation.mutate(sharedMutationArg)}
+            onClick={() => discardMutation.mutate(sharedMutationArg)}
           >
-            Retry
-          </MenuItem>
-        )}
-        {job.status === JobStatus.Waiting && (
-          <MenuItem
-            disabled={readonly}
-            onClick={() => moveToCompletedMutation.mutate(sharedMutationArg)}
-          >
-            Move to completed
-          </MenuItem>
-        )}
-        {job.status === JobStatus.Waiting && (
-          <MenuItem
-            disabled={readonly}
-            onClick={() => moveToFailedMutation.mutate(sharedMutationArg)}
-          >
-            Move to failed
-          </MenuItem>
-        )}
-        <MenuItem
-          onClick={() =>
-            exportMutation.mutate({
-              queue,
-              ids: [job.id],
-            })
-          }
-        >
-          Save as JSON
-        </MenuItem>
-        <MenuItem onClick={() => shareJob(job.id)}>Share</MenuItem>
-        {job.status === JobStatus.Delayed && (
-          <MenuItem
-            disabled={readonly}
-            onClick={() => promoteMutation.mutate(sharedMutationArg)}
-          >
-            Promote
-          </MenuItem>
-        )}
-        <MenuItem
-          disabled={readonly}
-          onClick={() => discardMutation.mutate(sharedMutationArg)}
-        >
-          Discard
-        </MenuItem>
-        <MenuItem onClick={() => openJobLogs(sharedMutationArg)}>Logs</MenuItem>
-      </Menu>
-    </>
+            Discard
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => openJobLogs(sharedMutationArg)}>
+            Logs
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 };
+
 export default JobActions;

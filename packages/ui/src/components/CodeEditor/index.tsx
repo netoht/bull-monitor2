@@ -19,24 +19,11 @@ import { Controlled as CodeMirror } from 'react-codemirror2';
 import jsonlint from 'jsonlint-mod';
 import { useCodeEditorStore } from '@/stores/code-editor';
 import shallow from 'zustand/shallow';
-import makeStyles from '@mui/styles/makeStyles';
 // @ts-ignore
 window.jsonlint = jsonlint;
-import Button from '@mui/material/Button';
+import { Button } from '@/components/ui/button';
 import { JsonService } from '@/services/json';
 
-const useStyles = makeStyles({
-  root: {
-    width: '100%',
-    position: 'relative',
-  },
-  utils: {
-    position: 'absolute',
-    right: 5,
-    top: 5,
-    zIndex: 2,
-  },
-});
 type TProps = {
   value?: Maybe<string>;
   onChange?: (value: string) => void;
@@ -44,7 +31,6 @@ type TProps = {
 };
 
 const CodeEditor = (props: TProps) => {
-  const cls = useStyles();
   const [theme, keyMap, tabSize] = useCodeEditorStore(
     (state) => [state.theme, state.keyMap, state.tabSize],
     shallow
@@ -57,7 +43,7 @@ const CodeEditor = (props: TProps) => {
     }
   };
   return (
-    <div className={cls.root}>
+    <div className="w-full relative">
       <CodeMirror
         onBeforeChange={(_editor, _data, value) => {
           if (props.onChange) {
@@ -81,8 +67,8 @@ const CodeEditor = (props: TProps) => {
         value={props.value as string}
       />
       {!props.readOnly && props.value && (
-        <div className={cls.utils} onClick={formatValue}>
-          <Button color="info" size="small">
+        <div className="absolute right-1 top-1 z-[2]" onClick={formatValue}>
+          <Button variant="secondary" size="sm">
             Format
           </Button>
         </div>

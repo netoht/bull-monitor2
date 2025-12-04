@@ -1,6 +1,6 @@
 # @bull-monitor/express
 
-[Express](https://github.com/expressjs/express) adapter for [bull-monitor](https://github.com/s-r-x/bull-monitor)
+[Express](https://github.com/expressjs/express) adapter for [bull-monitor](https://github.com/netoht/bull-monitor2)
 
 ## Usage
 

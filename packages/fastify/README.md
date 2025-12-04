@@ -1,6 +1,6 @@
 # @bull-monitor/fastify
 
-[Fastify](https://github.com/fastify/fastify) adapter for [bull-monitor](https://github.com/s-r-x/bull-monitor)
+[Fastify](https://github.com/fastify/fastify) adapter for [bull-monitor](https://github.com/netoht/bull-monitor2)
 
 ## Usage
 

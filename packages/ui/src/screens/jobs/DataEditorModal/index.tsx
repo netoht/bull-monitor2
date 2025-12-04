@@ -1,6 +1,6 @@
 import React from 'react';
-import Dialog from '@mui/material/Dialog';
-import Button from '@mui/material/Button';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { useDataEditorStore } from '@/stores/data-editor';
 import shallow from 'zustand/shallow';
 import { useQuery, useQueryClient } from 'react-query';
@@ -11,44 +11,27 @@ import { useNetwork } from '@/hooks/use-network';
 import { useAbstractMutation } from '@/hooks/use-abstract-mutation';
 import type { GetJobDataQuery } from '@/typings/gql';
 import NetworkRequest from '@/components/NetworkRequest';
-import AppBar from '@mui/material/AppBar';
-import Toolbar from '@mui/material/Toolbar';
-import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
-import makeStyles from '@mui/styles/makeStyles';
-
-const useStyles = makeStyles((theme) => ({
-  appBar: {
-    position: 'relative',
-  },
-  submitBtn: {
-    marginLeft: theme.spacing(1),
-  },
-  root: {
-    padding: theme.spacing(2),
-    paddingBottom: 0,
-    '& .CodeMirror': {
-      height: 'calc(100vh - 100px)',
-    },
-  },
-}));
+import { X } from 'lucide-react';
 
 const DataEditor = () => {
   const queryClient = useQueryClient();
-  const classes = useStyles();
-
   const [data, setData] = React.useState<Maybe<string> | undefined>();
+
   const {
     queries: { getJobData },
     mutations: { updateJobData },
   } = useNetwork();
+
   const [onClose, jobIdentity] = useDataEditorStore(
-    (state) => [
-      state.close,
-      state.jobIdentity as NonNullable<typeof state.jobIdentity>,
-    ],
+    (state) => [state.close, state.jobIdentity],
     shallow
   );
+
+  // Guard: return early if jobIdentity is null
+  if (!jobIdentity) {
+    return null;
+  }
+
   const queryKey = [QueryKeysConfig.jobData, jobIdentity];
   const { status, refetch } = useQuery(
     queryKey,
@@ -60,6 +43,7 @@ const DataEditor = () => {
       enabled: Boolean(jobIdentity),
     }
   );
+
   const mutation = useAbstractMutation({
     mutation: updateJobData,
     toast: 'Job data has been updated',
@@ -71,50 +55,50 @@ const DataEditor = () => {
       onClose();
     },
   });
+
   const onSubmit = () => {
     mutation.mutateAsync({
       ...jobIdentity,
       data,
     });
   };
+
   return (
-    <>
-      <AppBar className={classes.appBar}>
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
+    <div className="flex flex-col h-screen">
+      <div className="flex items-center justify-between p-4 border-b bg-background">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
             aria-label="close"
-            size="large"
           >
-            <CloseIcon />
-          </IconButton>
-          <Button
-            color="inherit"
-            className={classes.submitBtn}
-            onClick={onSubmit}
-          >
-            Update data
+            <X className="h-5 w-5" />
           </Button>
-        </Toolbar>
-      </AppBar>
-      <div className={classes.root}>
+          <h2 className="text-lg font-semibold">Edit Job Data</h2>
+        </div>
+        <Button onClick={onSubmit}>Update data</Button>
+      </div>
+      <div className="flex-1 p-4 overflow-hidden">
         <NetworkRequest status={status} refetch={refetch}>
           <CodeEditor onChange={setData} value={data} />
         </NetworkRequest>
       </div>
-    </>
+    </div>
   );
 };
+
 export default function DataEditorModal() {
   const [isOpen, onClose] = useDataEditorStore(
     (state) => [state.isOpen, state.close],
     shallow
   );
+
   return (
-    <Dialog fullScreen open={isOpen} onClose={onClose}>
-      <DataEditor />
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-[100vw] h-screen p-0 gap-0">
+        <DataEditor />
+      </DialogContent>
     </Dialog>
   );
 }

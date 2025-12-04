@@ -1,7 +1,6 @@
 import React from 'react';
-import makeStyles from '@mui/styles/makeStyles';
-import Paper from '@mui/material/Paper';
-import Button from '@mui/material/Button';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { useAtomValue } from 'jotai/utils';
 import { activeQueueAtom } from '@/atoms/workspaces';
 import { useAbstractMutation } from '@/hooks/use-abstract-mutation';
@@ -9,16 +8,6 @@ import { useNetwork } from '@/hooks/use-network';
 import { useQueryClient } from 'react-query';
 import { QueryKeysConfig } from '@/config/query-keys';
 import { useQueueData } from '@/hooks/use-queue-data';
-
-const useStyles = makeStyles((theme) => ({
-  root: {
-    marginBottom: theme.spacing(1),
-    padding: theme.spacing(1),
-    '& > *': {
-      margin: theme.spacing(0.5),
-    },
-  },
-}));
 
 const MetricsActions = () => {
   const {
@@ -47,24 +36,24 @@ const MetricsActions = () => {
       queryClient.invalidateQueries(QueryKeysConfig.metrics);
     },
   });
-  const cls = useStyles();
+
   return (
-    <Paper className={cls.root}>
+    <Card className="mb-2 p-2 flex gap-2">
       <Button
         disabled={readonly}
         onClick={() => clearMetricsMutation.mutate({ queue })}
-        color="secondary"
+        variant="destructive"
       >
         Clear
       </Button>
       <Button
         disabled={readonly}
         onClick={() => clearAllMetricsMutation.mutate(null)}
-        color="secondary"
+        variant="destructive"
       >
         Clear all
       </Button>
-    </Paper>
+    </Card>
   );
 };
 
